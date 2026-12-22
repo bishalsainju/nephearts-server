@@ -12,7 +12,7 @@ router.get('/', requireAuth, async (req, res) => {
 
     const matches = await dbAll(`
       SELECT
-        p.user_id, p.name, p.age, p.city, p.avatar_seed, p.is_verified, p.intent,
+        p.user_id, p.name, p.age, p.city, p.avatar_seed, p.is_verified, p.intent, p.photos,
         m.content    AS last_message,
         m.created_at AS last_message_at,
         m.sender_id  AS last_sender_id
@@ -30,11 +30,11 @@ router.get('/', requireAuth, async (req, res) => {
           END
         ORDER BY created_at DESC LIMIT 1
       )
-      WHERE l1.from_user_id = ? AND l1.action = 'like' AND l2.action = 'like'
+      WHERE l1.from_user_id = ? AND l1.action IN ('like', 'super_like') AND l2.action IN ('like', 'super_like')
       ORDER BY COALESCE(m.created_at, l1.created_at) DESC
     `, [me])
 
-    res.json(matches.map(m => ({ ...m, match_key: matchKey(me, m.user_id) })))
+    res.json(matches.map(m => ({ ...m, photos: JSON.parse(m.photos || '[]'), match_key: matchKey(me, m.user_id) })))
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: 'Could not load matches' })

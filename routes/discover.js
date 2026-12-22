@@ -28,7 +28,7 @@ router.get('/', requireAuth, async (req, res) => {
              p.city, p.state, p.country, p.hometown,
              p.bio, p.height, p.occupation, p.education,
              p.drinking, p.smoking, p.diet, p.religion, p.community,
-             p.interests, p.languages, p.is_verified, p.avatar_seed
+             p.interests, p.languages, p.is_verified, p.avatar_seed, p.photos
       FROM profiles p
       WHERE p.user_id != ?
       AND p.user_id NOT IN (SELECT to_user_id FROM likes WHERE from_user_id = ?)
@@ -69,7 +69,7 @@ router.get('/', requireAuth, async (req, res) => {
       ...p,
       interests: JSON.parse(p.interests || '[]'),
       languages: JSON.parse(p.languages || '[]'),
-      city: [p.city, p.country].filter(Boolean).join(', ') || '',
+      photos: JSON.parse(p.photos || '[]'),
     })))
   } catch (err) {
     console.error(err)

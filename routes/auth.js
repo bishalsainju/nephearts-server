@@ -59,6 +59,7 @@ router.get('/me', requireAuth, async (req, res) => {
     if (!profile) return res.status(404).json({ error: 'Profile not found' })
     profile.interests = JSON.parse(profile.interests || '[]')
     profile.languages = JSON.parse(profile.languages || '[]')
+    profile.photos    = JSON.parse(profile.photos || '[]')
     // intent may be a JSON array string or a legacy plain string
     try {
       const parsed = JSON.parse(profile.intent || '[]')

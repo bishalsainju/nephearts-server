@@ -55,8 +55,13 @@ CREATE TABLE IF NOT EXISTS profiles (
   show_me          TEXT DEFAULT 'Everyone',
   preferred_age_min INTEGER DEFAULT 18,
   preferred_age_max INTEGER DEFAULT 80,
+  photos           TEXT DEFAULT '[]',
+  last_active_at   BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT,
   updated_at       BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
 );
+
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS photos TEXT DEFAULT '[]';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS last_active_at BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT;
 
 CREATE TABLE IF NOT EXISTS likes (
   from_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

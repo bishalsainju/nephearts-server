@@ -10,13 +10,14 @@ router.get('/:id', requireAuth, async (req, res) => {
       `SELECT p.user_id, p.name, p.age, p.gender, p.intent, p.city, p.state, p.country,
               p.bio, p.height, p.hometown, p.religion, p.community, p.occupation,
               p.education, p.drinking, p.smoking, p.diet, p.languages, p.interests,
-              p.is_verified, p.avatar_seed, p.updated_at
+              p.is_verified, p.avatar_seed, p.updated_at, p.photos
        FROM profiles p WHERE p.user_id = ?`,
       [req.params.id]
     )
     if (!profile) return res.status(404).json({ error: 'Profile not found' })
     profile.interests = JSON.parse(profile.interests || '[]')
     profile.languages = JSON.parse(profile.languages || '[]')
+    profile.photos    = JSON.parse(profile.photos || '[]')
     try {
       const parsed = JSON.parse(profile.intent || '[]')
       profile.intent = Array.isArray(parsed) ? parsed : [parsed].filter(Boolean)

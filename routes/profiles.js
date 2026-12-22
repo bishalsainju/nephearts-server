@@ -8,9 +8,10 @@ const ALLOWED = [
   'name', 'age', 'gender', 'intent', 'city', 'country', 'state', 'bio', 'height', 'religion',
   'interests', 'interested_in', 'hometown', 'community', 'occupation', 'education',
   'drinking', 'smoking', 'diet', 'languages', 'show_me', 'preferred_age_min', 'preferred_age_max',
+  'photos',
 ]
 
-const JSON_FIELDS = new Set(['interests', 'languages'])
+const JSON_FIELDS = new Set(['interests', 'languages', 'photos'])
 const INT_FIELDS  = new Set(['age', 'preferred_age_min', 'preferred_age_max'])
 
 router.patch('/me', requireAuth, async (req, res) => {
