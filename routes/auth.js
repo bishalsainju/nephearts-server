@@ -26,7 +26,7 @@ const loginLimiter = rateLimit({
 router.post('/register', registerLimiter, async (req, res) => {
   try {
     const { email, password, name, age, gender, intent, city, bio, height, religion, interests } = req.body
-    if (!email || !password || !name || !age)
+    if (!email || !password || !name || age === undefined || age === null)
       return res.status(400).json({ error: 'email, password, name and age are required' })
 
     if (password.length < 8)
