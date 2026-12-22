@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
 
-const SECRET = process.env.JWT_SECRET || 'nephearts-dev-secret-change-in-prod'
+const SECRET = process.env.JWT_SECRET
+if (!SECRET) throw new Error('JWT_SECRET environment variable must be set')
 
 export function signToken(userId) {
   return jwt.sign({ sub: userId }, SECRET, { expiresIn: '30d' })

@@ -12,6 +12,10 @@ import usersRoutes    from '../routes/users.js'
 
 const app = express()
 
+// Trust Vercel's edge proxy so req.ip reflects the real client IP (X-Forwarded-For),
+// not the proxy's — required for per-user rate limiting to work correctly.
+app.set('trust proxy', 1)
+
 app.use(cors({ origin: '*' }))
 app.use(express.json())
 

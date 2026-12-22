@@ -1,16 +1,36 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import { v4 as uuid } from 'uuid'
+import rateLimit from 'express-rate-limit'
 import { dbFirst, dbRun } from '../db/database.js'
 import { signToken, requireAuth } from '../middleware/auth.js'
 
 const router = Router()
 
-router.post('/register', async (req, res) => {
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many accounts created from this IP, please try again later' },
+})
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many login attempts, please try again later' },
+})
+
+router.post('/register', registerLimiter, async (req, res) => {
   try {
     const { email, password, name, age, gender, intent, city, bio, height, religion, interests } = req.body
     if (!email || !password || !name || !age)
       return res.status(400).json({ error: 'email, password, name and age are required' })
+
+    if (password.length < 8)
+      return res.status(400).json({ error: 'Password must be at least 8 characters' })
 
     if (await dbFirst('SELECT id FROM users WHERE email = ?', [email.toLowerCase()]))
       return res.status(409).json({ error: 'That email is already registered' })
@@ -34,7 +54,7 @@ router.post('/register', async (req, res) => {
   }
 })
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body
     if (!email || !password) return res.status(400).json({ error: 'Missing credentials' })
