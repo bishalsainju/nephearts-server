@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { dbFirst } from '../db/database.js'
+import { dbFirst, parseJsonArray } from '../db/database.js'
 import { requireAuth } from '../middleware/auth.js'
 
 const router = Router()
@@ -15,9 +15,9 @@ router.get('/:id', requireAuth, async (req, res) => {
       [req.params.id]
     )
     if (!profile) return res.status(404).json({ error: 'Profile not found' })
-    profile.interests = JSON.parse(profile.interests || '[]')
-    profile.languages = JSON.parse(profile.languages || '[]')
-    profile.photos    = JSON.parse(profile.photos || '[]')
+    profile.interests = parseJsonArray(profile.interests)
+    profile.languages = parseJsonArray(profile.languages)
+    profile.photos    = parseJsonArray(profile.photos)
     try {
       const parsed = JSON.parse(profile.intent || '[]')
       profile.intent = Array.isArray(parsed) ? parsed : [parsed].filter(Boolean)

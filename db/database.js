@@ -107,3 +107,17 @@ export async function dbAll(sql, args = []) {
 export async function dbRun(sql, args = []) {
   return getPool().query(toPg(sql), args)
 }
+
+// Parses a TEXT column that's supposed to hold a JSON array (photos,
+// interests, languages). Falls back to [] on malformed/legacy data instead
+// of throwing — one bad row must never 500 an entire list endpoint.
+export function parseJsonArray(value) {
+  if (Array.isArray(value)) return value
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}

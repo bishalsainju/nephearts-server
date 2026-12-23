@@ -2,7 +2,7 @@ import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import { v4 as uuid } from 'uuid'
 import rateLimit from 'express-rate-limit'
-import { dbFirst, dbRun } from '../db/database.js'
+import { dbFirst, dbRun, parseJsonArray } from '../db/database.js'
 import { signToken, requireAuth } from '../middleware/auth.js'
 
 const router = Router()
@@ -77,9 +77,9 @@ router.get('/me', requireAuth, async (req, res) => {
       [req.userId]
     )
     if (!profile) return res.status(404).json({ error: 'Profile not found' })
-    profile.interests = JSON.parse(profile.interests || '[]')
-    profile.languages = JSON.parse(profile.languages || '[]')
-    profile.photos    = JSON.parse(profile.photos || '[]')
+    profile.interests = parseJsonArray(profile.interests)
+    profile.languages = parseJsonArray(profile.languages)
+    profile.photos    = parseJsonArray(profile.photos)
     // intent may be a JSON array string or a legacy plain string
     try {
       const parsed = JSON.parse(profile.intent || '[]')

@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { dbFirst, dbAll, dbRun } from '../db/database.js'
+import { dbFirst, dbAll, dbRun, parseJsonArray } from '../db/database.js'
 import { requireAuth } from '../middleware/auth.js'
 
 const router = Router()
@@ -46,7 +46,7 @@ router.get('/liked-me', requireAuth, async (req, res) => {
        ORDER BY l.created_at DESC`,
       [req.userId, req.userId]
     )
-    res.json(rows.map(p => ({ ...p, interests: JSON.parse(p.interests || '[]'), photos: JSON.parse(p.photos || '[]') })))
+    res.json(rows.map(p => ({ ...p, interests: parseJsonArray(p.interests), photos: parseJsonArray(p.photos) })))
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: 'Could not load likes' })
@@ -71,7 +71,7 @@ router.get('/i-liked', requireAuth, async (req, res) => {
        ORDER BY l.created_at DESC`,
       [req.userId]
     )
-    res.json(rows.map(p => ({ ...p, interests: JSON.parse(p.interests || '[]'), photos: JSON.parse(p.photos || '[]'), matched: !!p.matched })))
+    res.json(rows.map(p => ({ ...p, interests: parseJsonArray(p.interests), photos: parseJsonArray(p.photos), matched: !!p.matched })))
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: 'Could not load sent likes' })
