@@ -121,3 +121,19 @@ export function parseJsonArray(value) {
     return []
   }
 }
+
+// `intent` has a legacy shape some rows still carry: either a JSON-encoded
+// array string (`'["dating"]'`, written by profiles.js's PATCH handler) or a
+// bare legacy string (`'dating'`, written directly by old seed data). Unlike
+// parseJsonArray, a bare non-JSON string here is a valid legacy value, not
+// malformed data — it becomes a single-element array instead of [].
+export function parseIntent(value) {
+  if (Array.isArray(value)) return value
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed : [parsed].filter(Boolean)
+  } catch {
+    return [value]
+  }
+}

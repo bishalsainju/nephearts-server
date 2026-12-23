@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { dbAll, parseJsonArray } from '../db/database.js'
+import { dbAll, parseJsonArray, parseIntent } from '../db/database.js'
 import { requireAuth } from '../middleware/auth.js'
 
 const router = Router()
@@ -34,7 +34,7 @@ router.get('/', requireAuth, async (req, res) => {
       ORDER BY COALESCE(m.created_at, l1.created_at) DESC
     `, [me])
 
-    res.json(matches.map(m => ({ ...m, photos: parseJsonArray(m.photos), match_key: matchKey(me, m.user_id) })))
+    res.json(matches.map(m => ({ ...m, intent: parseIntent(m.intent), photos: parseJsonArray(m.photos), match_key: matchKey(me, m.user_id) })))
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: 'Could not load matches' })

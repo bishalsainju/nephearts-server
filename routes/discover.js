@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { dbAll, dbFirst, parseJsonArray } from '../db/database.js'
+import { dbAll, dbFirst, parseJsonArray, parseIntent } from '../db/database.js'
 import { requireAuth } from '../middleware/auth.js'
 
 const router = Router()
@@ -67,6 +67,7 @@ router.get('/', requireAuth, async (req, res) => {
     const profiles = await dbAll(sql, args)
     res.json(profiles.map(p => ({
       ...p,
+      intent: parseIntent(p.intent),
       interests: parseJsonArray(p.interests),
       languages: parseJsonArray(p.languages),
       photos: parseJsonArray(p.photos),

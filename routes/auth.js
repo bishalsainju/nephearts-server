@@ -2,7 +2,7 @@ import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import { v4 as uuid } from 'uuid'
 import rateLimit from 'express-rate-limit'
-import { dbFirst, dbRun, parseJsonArray } from '../db/database.js'
+import { dbFirst, dbRun, parseJsonArray, parseIntent } from '../db/database.js'
 import { signToken, requireAuth } from '../middleware/auth.js'
 
 const router = Router()
@@ -43,7 +43,7 @@ router.post('/register', registerLimiter, async (req, res) => {
     await dbRun(
       `INSERT INTO profiles (user_id, name, age, gender, intent, city, bio, height, religion, interests, avatar_seed)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id, name.trim(), parseInt(age), gender || null, intent || null, city || null, bio || null,
+      [id, name.trim(), parseInt(age), gender || null, Array.isArray(intent) ? JSON.stringify(intent) : (intent || null), city || null, bio || null,
        height || null, religion || null, JSON.stringify(interests || []), seed]
     )
 
@@ -80,13 +80,7 @@ router.get('/me', requireAuth, async (req, res) => {
     profile.interests = parseJsonArray(profile.interests)
     profile.languages = parseJsonArray(profile.languages)
     profile.photos    = parseJsonArray(profile.photos)
-    // intent may be a JSON array string or a legacy plain string
-    try {
-      const parsed = JSON.parse(profile.intent || '[]')
-      profile.intent = Array.isArray(parsed) ? parsed : [parsed].filter(Boolean)
-    } catch {
-      profile.intent = profile.intent ? [profile.intent] : []
-    }
+    profile.intent    = parseIntent(profile.intent)
     res.json(profile)
   } catch (err) {
     console.error(err)
