@@ -62,7 +62,20 @@ router.get('/', requireAuth, async (req, res) => {
     }
 
     if (verified_only === 'true') sql += ' AND p.is_verified = 1'
-    sql += ' ORDER BY p.updated_at DESC LIMIT 200'
+
+    // TEMP (testing only): pin specific demo accounts to the front of the
+    // stack so they're always reachable while QA'ing the swipe-card redesign.
+    // Remove this CASE once real-account testing is done.
+    sql += `
+      ORDER BY
+        CASE
+          WHEN LOWER(p.name) LIKE 'pooja bhattarai%' THEN 0
+          WHEN LOWER(REPLACE(p.name, ' ', '')) LIKE 'bishaltest2%' THEN 0
+          ELSE 1
+        END,
+        p.updated_at DESC
+      LIMIT 200
+    `
 
     const profiles = await dbAll(sql, args)
     res.json(profiles.map(p => ({
